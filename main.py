@@ -1,4 +1,4 @@
-"""PyScript browser interface for the Team Chemistry House-Rule Generator."""
+"""PyScript browser interface for the SMB4 Chemistry Guidelines Generator."""
 
 import csv
 import io
@@ -15,6 +15,14 @@ from simulation import (
 
 MAX_FUTURE_SEASONS = 100
 LATEST_CSV = None
+
+CHEMISTRY_CSS_CLASSES = [
+    "chemistry-type--competitive",
+    "chemistry-type--spirited",
+    "chemistry-type--disciplined",
+    "chemistry-type--scholarly",
+    "chemistry-type--crafty",
+]
 
 
 def element(element_id):
@@ -69,13 +77,18 @@ def read_inputs():
 
 
 def render_level_cards(levels):
+    """Create the five next-season chemistry cards."""
     cards = []
 
-    for name, level in zip(CHEM_TYPES, levels):
+    for name, level, css_class in zip(
+        CHEM_TYPES,
+        levels,
+        CHEMISTRY_CSS_CLASSES,
+    ):
         cards.append(
-            "<div class='chemistry-card'>"
-            f"<span>{name}</span>"
-            f"<strong class='level-{level}'>{level}</strong>"
+            f"<div class='chemistry-card {css_class}'>"
+            f"<span class='chemistry-name'>{name}</span>"
+            f"<strong>{level}</strong>"
             "</div>"
         )
 
@@ -83,6 +96,7 @@ def render_level_cards(levels):
 
 
 def render_schedule_rows(starting_levels, future_levels):
+    """Create the season-by-season schedule table."""
     rows = []
 
     all_rows = [("Current season", starting_levels)]
@@ -93,9 +107,13 @@ def render_schedule_rows(starting_levels, future_levels):
     )
 
     for season_label, levels in all_rows:
+
         cells = "".join(
-            f"<td class='level-{level}'>{level}</td>"
-            for level in levels
+            f"<td class='chemistry-cell {css_class}'>{level}</td>"
+            for css_class, level in zip(
+                CHEMISTRY_CSS_CLASSES,
+                levels,
+            )
         )
 
         row_class = (
@@ -113,6 +131,7 @@ def render_schedule_rows(starting_levels, future_levels):
 
 
 def make_csv(starting_levels, future_levels):
+    """Create a CSV containing the current season and future seasons."""
     output = io.StringIO()
     writer = csv.writer(output)
 
@@ -145,6 +164,7 @@ def download_csv(filename, content):
 
 
 def display_results(starting_levels, future_levels, mode_label):
+    """Display the generated next-season requirement and schedule."""
     global LATEST_CSV
 
     next_levels = future_levels[0]
@@ -174,11 +194,13 @@ def display_results(starting_levels, future_levels, mode_label):
 
 
 def get_rng(seed):
+    """Return a seeded or unseeded random number generator."""
     return random.Random(seed)
 
 
 @when("input", "#stickiness")
 def update_stickiness_label(event):
+    """Update the slider's displayed value and explanation."""
     value = int(element("stickiness").value)
 
     element("stickiness-value").innerText = f"{value}%"
@@ -198,6 +220,7 @@ def update_stickiness_label(event):
 
 @when("click", "#next-button")
 def generate_next_season(event):
+    """Generate the next season's required chemistry."""
     hide_error()
 
     try:
@@ -226,6 +249,7 @@ def generate_next_season(event):
 
 @when("click", "#schedule-button")
 def generate_full_schedule(event):
+    """Generate the requested number of future seasons."""
     hide_error()
 
     try:
@@ -264,6 +288,7 @@ def generate_full_schedule(event):
 
 @when("click", "#download-button")
 def download_results(event):
+    """Download the most recently generated schedule as a CSV."""
     if LATEST_CSV is None:
         show_error(
             "Generate a next-season requirement or full schedule first."
