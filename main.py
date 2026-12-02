@@ -1,4 +1,4 @@
-"""PyScript browser interface for the SMB4 Chemistry Guidelines Generator."""
+"""PyScript browser interface for the SMB4 Chemistry Generator."""
 
 import csv
 import io
@@ -8,6 +8,7 @@ from pyscript import ffi, web, when, window
 
 from simulation import (
     CHEM_TYPES,
+    STICKINESS_OPTIONS,
     check_if_valid,
     generate_new_chemistry_levels,
     generate_schedule,
@@ -23,6 +24,14 @@ CHEMISTRY_CSS_CLASSES = [
     "chemistry-type--scholarly",
     "chemistry-type--crafty",
 ]
+
+STICKINESS_DESCRIPTIONS = {
+    1: "2× the original chance of changing levels.",
+    2: "1.5× the original chance of changing levels.",
+    3: "Your original transition probabilities.",
+    4: "Half the original chance of changing levels.",
+    5: "Chemistry levels cannot change.",
+}
 
 
 def element(element_id):
@@ -57,8 +66,9 @@ def read_inputs():
 
     if not check_if_valid(current_levels):
         raise ValueError(
-            "That chemistry breakdown is not allowed. The five levels, when "
-            "sorted from highest to lowest, must match one of the eight valid groupings."
+            "That chemistry breakdown is not allowed. The five levels, "
+            "when sorted from highest to lowest, must match one of "
+            "the eight valid groupings."
         )
 
     stickiness = int(element("stickiness").value)
@@ -180,8 +190,8 @@ def display_results(starting_levels, future_levels, mode_label):
     element("schedule-caption").innerText = mode_label
 
     element("results-description").innerText = (
-        "The current season is shown for reference. Each following row is the "
-        "chemistry breakdown required for that future season."
+        "The current season is shown for reference. Each following row is "
+        "the chemistry breakdown required for that future season."
     )
 
     LATEST_CSV = make_csv(starting_levels, future_levels)
@@ -200,22 +210,15 @@ def get_rng(seed):
 
 @when("input", "#stickiness")
 def update_stickiness_label(event):
-    """Update the slider's displayed value and explanation."""
+    """Update the selected stickiness option and explanation."""
     value = int(element("stickiness").value)
 
-    element("stickiness-value").innerText = f"{value}%"
+    label, _multiplier = STICKINESS_OPTIONS[value]
 
-    if value == 0:
-        description = "Original transition probabilities"
-
-    elif value == 100:
-        description = "Chemistry levels will not change"
-
-    else:
-        movement = 100 - value
-        description = f"{movement}% of the original change probability"
-
-    element("stickiness-description").innerText = description
+    element("stickiness-value").innerText = label
+    element("stickiness-description").innerText = (
+        STICKINESS_DESCRIPTIONS[value]
+    )
 
 
 @when("click", "#next-button")
@@ -226,12 +229,10 @@ def generate_next_season(event):
     try:
         starting_levels, stickiness, seed = read_inputs()
 
-        rng = get_rng(seed)
-
         next_levels = generate_new_chemistry_levels(
             starting_levels,
             stickiness=stickiness,
-            rng=rng,
+            rng=get_rng(seed),
         )
 
         display_results(
@@ -301,14 +302,8 @@ def download_results(event):
     )
 
 
-# Initial browser state.
-element("stickiness-value").innerText = (
-    f"{element('stickiness').value}%"
-)
-
-element("stickiness-description").innerText = (
-    "Original transition probabilities"
-)
+# Initialize the slider display and browser controls.
+update_stickiness_label(None)
 
 element("next-button").disabled = False
 element("schedule-button").disabled = False
