@@ -3,189 +3,395 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Simulate how five team chemistry traits evolve over time.">
-    <title>Team Chemistry Simulator</title>
+
+    <meta
+        name="description"
+        content="Generate team chemistry house rules for the next season or an entire franchise schedule."
+    >
+
+    <title>Team Chemistry House-Rule Generator</title>
+
     <link rel="stylesheet" href="./styles.css">
-    <link rel="stylesheet" href="https://pyscript.net/releases/2026.7.3/core.css">
-    <script type="module" src="https://pyscript.net/releases/2026.7.3/core.js"></script>
+
+    <link
+        rel="stylesheet"
+        href="https://pyscript.net/releases/2026.7.3/core.css"
+    >
+
+    <script
+        type="module"
+        src="https://pyscript.net/releases/2026.7.3/core.js"
+    ></script>
 </head>
+
 <body>
     <div class="site-shell">
+
         <header class="site-header">
-            <a class="brand" href="./" aria-label="Team Chemistry Simulator home">
+            <a class="brand" href="./" aria-label="Team Chemistry House-Rule Generator home">
                 <span class="brand-mark">TC</span>
-                <span>TEAM CHEMISTRY <span class="brand-light">SIMULATOR</span></span>
+                <span>
+                    TEAM CHEMISTRY
+                    <span class="brand-light">HOUSE RULES</span>
+                </span>
             </a>
-            <span class="header-tag">PROBABILITY MODEL · BROWSER-BASED</span>
+
+            <span class="header-tag">
+                FRANCHISE HOUSE-RULE GENERATOR
+            </span>
         </header>
 
         <main>
+
             <section class="intro">
-                <p class="eyebrow">SIMULATION LAB</p>
-                <h1>Explore how team chemistry evolves.</h1>
+                <p class="eyebrow">SEASON REQUIREMENTS</p>
+
+                <h1>Set the chemistry. Plan the season.</h1>
+
                 <p class="intro-copy">
-                    Run a multi-year simulation of five chemistry traits. Each year, every trait
-                    changes according to its level-based probabilities, and only valid team
-                    chemistry groupings are accepted.
+                    Enter your team's current chemistry breakdown to generate
+                    the requirements for next season or build a complete
+                    schedule of future-season house rules.
                 </p>
             </section>
 
-            <section class="workspace" aria-label="Simulation controls and results">
+
+            <section
+                class="workspace"
+                aria-label="House-rule settings and generated requirements"
+            >
+
                 <aside class="control-panel">
+
                     <div class="panel-heading">
                         <div>
-                            <p class="eyebrow">CONFIGURATION</p>
-                            <h2>Simulation setup</h2>
+                            <p class="eyebrow">01 · YOUR TEAM</p>
+                            <h2>Current chemistry</h2>
                         </div>
-                        <span class="step-number">01</span>
                     </div>
 
-                    <label class="field-label" for="years">Years to simulate</label>
-                    <input id="years" class="number-input" type="number" min="1" max="500000" step="1" value="100000">
-                    <p class="field-help">Choose between 1 and 500,000 years. Larger runs take longer in a browser.</p>
+                    <p class="panel-copy">
+                        Enter the five chemistry levels your team has this season.
+                    </p>
 
-                    <label class="field-label" for="seed">Random seed <span class="optional">OPTIONAL</span></label>
-                    <input id="seed" class="number-input" type="number" step="1" placeholder="Leave blank for a random run">
-                    <p class="field-help">Use the same seed and settings to reproduce a run.</p>
 
-                    <div class="section-rule"></div>
-                    <div class="field-label">Starting chemistry</div>
-                    <label class="checkbox-line" for="use-custom">
-                        <input id="use-custom" type="checkbox">
-                        <span>Use custom starting levels</span>
-                    </label>
-                    <p class="field-help">When unchecked, a valid starting grouping is selected at random.</p>
+                    <div class="chemistry-inputs">
 
-                    <div id="custom-levels" class="custom-levels" aria-label="Custom starting chemistry levels">
                         <div class="level-select-row">
                             <label for="level-competitive">Competitive</label>
-                            <select id="level-competitive"><option>1</option><option>2</option><option selected>3</option></select>
+
+                            <select id="level-competitive">
+                                <option>1</option>
+                                <option>2</option>
+                                <option selected>3</option>
+                            </select>
                         </div>
+
+
                         <div class="level-select-row">
                             <label for="level-spirited">Spirited</label>
-                            <select id="level-spirited"><option>1</option><option selected>2</option><option>3</option></select>
+
+                            <select id="level-spirited">
+                                <option>1</option>
+                                <option selected>2</option>
+                                <option>3</option>
+                            </select>
                         </div>
+
+
                         <div class="level-select-row">
                             <label for="level-disciplined">Disciplined</label>
-                            <select id="level-disciplined"><option>1</option><option selected>2</option><option>3</option></select>
+
+                            <select id="level-disciplined">
+                                <option>1</option>
+                                <option selected>2</option>
+                                <option>3</option>
+                            </select>
                         </div>
+
+
                         <div class="level-select-row">
                             <label for="level-scholarly">Scholarly</label>
-                            <select id="level-scholarly"><option selected>1</option><option>2</option><option>3</option></select>
+
+                            <select id="level-scholarly">
+                                <option selected>1</option>
+                                <option>2</option>
+                                <option>3</option>
+                            </select>
                         </div>
+
+
                         <div class="level-select-row">
                             <label for="level-crafty">Crafty</label>
-                            <select id="level-crafty"><option selected>1</option><option>2</option><option>3</option></select>
+
+                            <select id="level-crafty">
+                                <option selected>1</option>
+                                <option>2</option>
+                                <option>3</option>
+                            </select>
                         </div>
-                        <p class="field-help custom-help">The selected levels must form one of the valid groupings.</p>
+
                     </div>
 
-                    <button id="run-button" class="primary-button" disabled>
-                        <span>Run simulation</span>
+
+                    <p class="field-help">
+                        The selected levels must match one of the eight
+                        allowed chemistry groupings, regardless of category order.
+                    </p>
+
+
+                    <div class="section-rule"></div>
+
+
+                    <div class="panel-heading compact-heading">
+                        <div>
+                            <p class="eyebrow">02 · TRANSITION RULE</p>
+                            <h2>Chemistry stickiness</h2>
+                        </div>
+
+                        <output id="stickiness-value" for="stickiness">
+                            0%
+                        </output>
+                    </div>
+
+
+                    <input
+                        id="stickiness"
+                        class="range-input"
+                        type="range"
+                        min="0"
+                        max="100"
+                        step="5"
+                        value="0"
+                    >
+
+
+                    <div class="range-endpoints">
+                        <span>More movement</span>
+                        <span>More sticky</span>
+                    </div>
+
+
+                    <p
+                        id="stickiness-description"
+                        class="field-help stickiness-description"
+                    >
+                        Original transition probabilities
+                    </p>
+
+
+                    <p class="field-help">
+                        0% uses your original probability rules.
+                        Higher values reduce each level's chance of changing.
+                        At 100%, levels stay the same.
+                    </p>
+
+
+                    <div class="section-rule"></div>
+
+
+                    <label class="field-label" for="seed">
+                        Random seed
+                        <span class="optional">OPTIONAL</span>
+                    </label>
+
+                    <input
+                        id="seed"
+                        class="text-input"
+                        type="number"
+                        step="1"
+                        placeholder="Leave blank for a random result"
+                    >
+
+                    <p class="field-help">
+                        Use the same starting chemistry, stickiness, and seed
+                        to reproduce a result.
+                    </p>
+
+
+                    <div class="section-rule"></div>
+
+
+                    <p class="eyebrow action-eyebrow">
+                        03 · GENERATE REQUIREMENTS
+                    </p>
+
+
+                    <button
+                        id="next-button"
+                        class="primary-button"
+                        type="button"
+                        disabled
+                    >
+                        <span>Generate next season</span>
                         <span aria-hidden="true">→</span>
                     </button>
-                    <p id="engine-status" class="engine-status" role="status">Loading Python engine…</p>
 
-                    <div id="progress-area" class="progress-area" hidden>
-                        <div class="progress-copy">
-                            <span id="progress-label">Preparing simulation…</span>
-                            <span id="progress-percent">0%</span>
-                        </div>
-                        <progress id="progress-bar" max="100" value="0">0%</progress>
-                    </div>
-                    <div id="error-message" class="error-message" role="alert" hidden></div>
+
+                    <label class="field-label season-label" for="season-count">
+                        Future seasons in schedule
+                    </label>
+
+                    <input
+                        id="season-count"
+                        class="text-input"
+                        type="number"
+                        min="1"
+                        max="100"
+                        step="1"
+                        value="10"
+                    >
+
+
+                    <button
+                        id="schedule-button"
+                        class="secondary-action"
+                        type="button"
+                        disabled
+                    >
+                        Generate full schedule
+                    </button>
+
+
+                    <p id="engine-status" class="engine-status" role="status">
+                        Loading Python engine…
+                    </p>
+
+
+                    <div
+                        id="error-message"
+                        class="error-message"
+                        role="alert"
+                        hidden
+                    ></div>
+
                 </aside>
 
+
                 <section class="results-panel">
+
                     <div class="panel-heading results-heading">
                         <div>
-                            <p class="eyebrow">OUTPUT</p>
-                            <h2>Simulation results</h2>
+                            <p class="eyebrow">GENERATED HOUSE RULES</p>
+                            <h2 id="results-title">Your requirements</h2>
                         </div>
-                        <span class="step-number">02</span>
+
+                        <span class="output-mark">OUTPUT</span>
                     </div>
+
 
                     <div id="empty-state" class="empty-state">
-                        <div class="empty-icon" aria-hidden="true">↗</div>
-                        <h3>Your results will appear here.</h3>
-                        <p>Choose your simulation settings, then run the model to see grouping frequencies and chemistry-level distributions.</p>
+
+                        <div class="empty-icon" aria-hidden="true">
+                            ↗
+                        </div>
+
+                        <h3>What does next season have to be?</h3>
+
+                        <p>
+                            Enter your current chemistry, adjust stickiness,
+                            and generate the next-season requirement or a
+                            full schedule.
+                        </p>
+
                     </div>
+
 
                     <div id="results-content" hidden>
-                        <div id="summary-cards" class="summary-grid"></div>
 
-                        <div class="result-section">
+
+                        <section class="next-season-section">
+
                             <div class="result-section-heading">
                                 <div>
-                                    <p class="eyebrow">TEAM PROFILE</p>
-                                    <h3>Starting and ending chemistry</h3>
+                                    <p class="eyebrow">NEXT SEASON</p>
+                                    <h3>Required chemistry breakdown</h3>
                                 </div>
                             </div>
-                            <div id="profile-comparison" class="profile-comparison"></div>
-                        </div>
 
-                        <div class="result-section">
-                            <div class="result-section-heading">
-                                <div>
-                                    <p class="eyebrow">GROUPING FREQUENCY</p>
-                                    <h3>How often each valid grouping appeared</h3>
-                                </div>
-                            </div>
-                            <div id="grouping-chart" class="bar-chart"></div>
-                            <p class="chart-note">Groupings ignore category order; for example, 3–3–2–1–1 represents any assignment of those five levels to the five chemistry types.</p>
-                        </div>
+                            <div
+                                id="next-season-cards"
+                                class="chemistry-card-grid"
+                            ></div>
 
-                        <div class="result-section">
-                            <div class="result-section-heading">
-                                <div>
-                                    <p class="eyebrow">CATEGORY BREAKDOWN</p>
-                                    <h3>Level distribution by chemistry type</h3>
-                                </div>
-                            </div>
-                            <div id="category-chart" class="category-chart"></div>
-                            <div class="legend">
-                                <span><i class="legend-dot level-one"></i>Level 1</span>
-                                <span><i class="legend-dot level-two"></i>Level 2</span>
-                                <span><i class="legend-dot level-three"></i>Level 3</span>
-                            </div>
-                        </div>
+                        </section>
 
-                        <div class="result-section table-section">
-                            <div class="result-section-heading table-heading">
+
+                        <section class="result-section schedule-section">
+
+                            <div class="result-section-heading schedule-heading">
                                 <div>
-                                    <p class="eyebrow">RECENT YEARS</p>
-                                    <h3>Last 10 simulated years</h3>
+                                    <p class="eyebrow">SEASON-BY-SEASON</p>
+                                    <h3 id="schedule-caption">
+                                        Chemistry requirements
+                                    </h3>
                                 </div>
-                                <button id="download-button" class="secondary-button" disabled>Download full CSV ↓</button>
+
+                                <button
+                                    id="download-button"
+                                    class="download-button"
+                                    type="button"
+                                    disabled
+                                >
+                                    Download CSV ↓
+                                </button>
                             </div>
+
+
+                            <p
+                                id="results-description"
+                                class="field-help result-description"
+                            ></p>
+
+
                             <div class="table-wrap">
+
                                 <table>
+
                                     <thead>
                                         <tr>
-                                            <th>Year</th>
-                                            <th>Competitive</th>
-                                            <th>Spirited</th>
-                                            <th>Disciplined</th>
-                                            <th>Scholarly</th>
-                                            <th>Crafty</th>
+                                            <th scope="col">Season</th>
+                                            <th scope="col">Competitive</th>
+                                            <th scope="col">Spirited</th>
+                                            <th scope="col">Disciplined</th>
+                                            <th scope="col">Scholarly</th>
+                                            <th scope="col">Crafty</th>
                                         </tr>
                                     </thead>
-                                    <tbody id="recent-rows"></tbody>
+
+                                    <tbody id="schedule-rows"></tbody>
+
                                 </table>
+
                             </div>
-                            <p class="chart-note">The CSV contains every simulated year, not just the 10 rows shown above.</p>
-                        </div>
+
+                        </section>
+
                     </div>
+
                 </section>
+
             </section>
+
         </main>
 
+
         <footer class="site-footer">
-            <span>Team Chemistry Simulator</span>
-            <span>Runs locally in your browser · No data is uploaded</span>
+            <span>Team Chemistry House-Rule Generator</span>
+
+            <span>
+                Runs in your browser · Your settings and results stay on your device
+            </span>
         </footer>
+
     </div>
 
-    <script type="py" src="./main.py" config="./pyscript.json"></script>
+
+    <script
+        type="py"
+        src="./main.py"
+        config="./pyscript.json"
+    ></script>
+
 </body>
 </html>
