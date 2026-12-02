@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -108,7 +109,6 @@
 
                         <div class="level-select-row chemistry-type--competitive">
                             <label for="level-competitive">Competitive</label>
-
                             <select id="level-competitive">
                                 <option>1</option>
                                 <option>2</option>
@@ -116,10 +116,8 @@
                             </select>
                         </div>
 
-
                         <div class="level-select-row chemistry-type--spirited">
                             <label for="level-spirited">Spirited</label>
-
                             <select id="level-spirited">
                                 <option>1</option>
                                 <option selected>2</option>
@@ -127,10 +125,8 @@
                             </select>
                         </div>
 
-
                         <div class="level-select-row chemistry-type--disciplined">
                             <label for="level-disciplined">Disciplined</label>
-
                             <select id="level-disciplined">
                                 <option>1</option>
                                 <option selected>2</option>
@@ -138,10 +134,8 @@
                             </select>
                         </div>
 
-
                         <div class="level-select-row chemistry-type--scholarly">
                             <label for="level-scholarly">Scholarly</label>
-
                             <select id="level-scholarly">
                                 <option selected>1</option>
                                 <option>2</option>
@@ -149,10 +143,8 @@
                             </select>
                         </div>
 
-
                         <div class="level-select-row chemistry-type--crafty">
                             <label for="level-crafty">Crafty</label>
-
                             <select id="level-crafty">
                                 <option selected>1</option>
                                 <option>2</option>
@@ -179,7 +171,7 @@
                         </div>
 
                         <output id="stickiness-value" for="stickiness">
-                            0%
+                            Original
                         </output>
                     </div>
 
@@ -188,16 +180,29 @@
                         id="stickiness"
                         class="range-input"
                         type="range"
-                        min="0"
-                        max="100"
-                        step="5"
-                        value="0"
+                        min="1"
+                        max="5"
+                        step="1"
+                        value="3"
+                        list="stickiness-ticks"
+                        aria-label="Chemistry stickiness: five options"
                     >
 
+                    <datalist id="stickiness-ticks">
+                        <option value="1"></option>
+                        <option value="2"></option>
+                        <option value="3"></option>
+                        <option value="4"></option>
+                        <option value="5"></option>
+                    </datalist>
 
-                    <div class="range-endpoints">
-                        <span>More movement</span>
-                        <span>More sticky</span>
+
+                    <div class="stickiness-scale-labels" aria-hidden="true">
+                        <span>Tons of<br>changes</span>
+                        <span>More<br>changes</span>
+                        <span class="original-option">Original</span>
+                        <span>Fewer<br>changes</span>
+                        <span>No<br>changes</span>
                     </div>
 
 
@@ -205,14 +210,13 @@
                         id="stickiness-description"
                         class="field-help stickiness-description"
                     >
-                        Original transition probabilities
+                        Your original transition probabilities.
                     </p>
 
 
                     <p class="field-help">
-                        0% uses your original probability rules.
-                        Higher values reduce each level's chance of changing.
-                        At 100%, levels stay the same.
+                        Choose how frequently chemistry levels can change.
+                        The middle option uses your original probabilities.
                     </p>
 
 
@@ -327,7 +331,6 @@
 
 
                     <div id="results-content" hidden>
-
 
                         <section class="next-season-section">
 
