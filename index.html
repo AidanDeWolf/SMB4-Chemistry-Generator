@@ -53,6 +53,35 @@
                     the requirements for next season or build a complete
                     schedule of future-season house rules.
                 </p>
+
+                <div class="chemistry-legend" aria-label="Chemistry color key">
+
+                    <span class="chemistry-legend-item chemistry-type--competitive">
+                        <span class="chemistry-swatch"></span>
+                        Competitive
+                    </span>
+
+                    <span class="chemistry-legend-item chemistry-type--spirited">
+                        <span class="chemistry-swatch"></span>
+                        Spirited
+                    </span>
+
+                    <span class="chemistry-legend-item chemistry-type--disciplined">
+                        <span class="chemistry-swatch"></span>
+                        Disciplined
+                    </span>
+
+                    <span class="chemistry-legend-item chemistry-type--scholarly">
+                        <span class="chemistry-swatch"></span>
+                        Scholarly
+                    </span>
+
+                    <span class="chemistry-legend-item chemistry-type--crafty">
+                        <span class="chemistry-swatch"></span>
+                        Crafty
+                    </span>
+
+                </div>
             </section>
 
 
@@ -77,7 +106,7 @@
 
                     <div class="chemistry-inputs">
 
-                        <div class="level-select-row">
+                        <div class="level-select-row chemistry-type--competitive">
                             <label for="level-competitive">Competitive</label>
 
                             <select id="level-competitive">
@@ -88,7 +117,7 @@
                         </div>
 
 
-                        <div class="level-select-row">
+                        <div class="level-select-row chemistry-type--spirited">
                             <label for="level-spirited">Spirited</label>
 
                             <select id="level-spirited">
@@ -99,7 +128,7 @@
                         </div>
 
 
-                        <div class="level-select-row">
+                        <div class="level-select-row chemistry-type--disciplined">
                             <label for="level-disciplined">Disciplined</label>
 
                             <select id="level-disciplined">
@@ -110,7 +139,7 @@
                         </div>
 
 
-                        <div class="level-select-row">
+                        <div class="level-select-row chemistry-type--scholarly">
                             <label for="level-scholarly">Scholarly</label>
 
                             <select id="level-scholarly">
@@ -121,7 +150,7 @@
                         </div>
 
 
-                        <div class="level-select-row">
+                        <div class="level-select-row chemistry-type--crafty">
                             <label for="level-crafty">Crafty</label>
 
                             <select id="level-crafty">
@@ -351,11 +380,26 @@
                                     <thead>
                                         <tr>
                                             <th scope="col">Season</th>
-                                            <th scope="col">Competitive</th>
-                                            <th scope="col">Spirited</th>
-                                            <th scope="col">Disciplined</th>
-                                            <th scope="col">Scholarly</th>
-                                            <th scope="col">Crafty</th>
+
+                                            <th scope="col" class="chemistry-type--competitive">
+                                                Competitive
+                                            </th>
+
+                                            <th scope="col" class="chemistry-type--spirited">
+                                                Spirited
+                                            </th>
+
+                                            <th scope="col" class="chemistry-type--disciplined">
+                                                Disciplined
+                                            </th>
+
+                                            <th scope="col" class="chemistry-type--scholarly">
+                                                Scholarly
+                                            </th>
+
+                                            <th scope="col" class="chemistry-type--crafty">
+                                                Crafty
+                                            </th>
                                         </tr>
                                     </thead>
 
