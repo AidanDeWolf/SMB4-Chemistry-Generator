@@ -330,36 +330,68 @@ select:focus,
 
 
 .compact-heading output {
+    max-width: 145px;
+
     color: var(--accent);
 
-    font-size: 1.25rem;
+    font-size: .9rem;
     font-weight: 800;
-    font-variant-numeric: tabular-nums;
+    text-align: right;
 }
 
 
 .range-input {
+    display: block;
+
     width: 100%;
+    height: 20px;
+
+    margin: 12px 0 2px;
 
     accent-color: var(--accent);
     cursor: pointer;
 }
 
 
-.range-endpoints {
-    display: flex;
-    justify-content: space-between;
+.range-input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 5px;
+}
 
-    gap: 10px;
-    margin-top: 2px;
+
+#stickiness-ticks {
+    display: none;
+}
+
+
+.stickiness-scale-labels {
+    display: grid;
+
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+
+    gap: 2px;
+    margin-top: 7px;
 
     color: var(--faint);
-    font-size: .66rem;
+
+    font-size: .57rem;
+    line-height: 1.3;
+    text-align: center;
+}
+
+
+.stickiness-scale-labels .original-option {
+    color: var(--accent);
+    font-weight: 800;
 }
 
 
 .stickiness-description {
+    min-height: 18px;
+    margin-top: 12px;
+
     color: var(--accent-strong);
+    font-weight: 700;
 }
 
 
@@ -822,7 +854,7 @@ tbody tr:last-child td {
 }
 
 
-/* COLOR KEY */
+/* CHEMISTRY COLOR KEY */
 
 .chemistry-legend {
     display: flex;
@@ -949,6 +981,15 @@ tbody tr:last-child td {
 
     .chemistry-legend-item {
         font-size: .66rem;
+    }
+
+    .stickiness-scale-labels {
+        font-size: .51rem;
+    }
+
+    .compact-heading output {
+        max-width: 115px;
+        font-size: .78rem;
     }
 
     .schedule-heading {
