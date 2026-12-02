@@ -1,32 +1,28 @@
-"""Browser interface for the Team Chemistry Simulator."""
+"""PyScript browser interface for the Team Chemistry House-Rule Generator."""
 
-import asyncio
 import csv
 import io
 import random
-from collections import Counter
 
 from pyscript import ffi, web, when, window
 
 from simulation import (
     CHEM_TYPES,
-    VALID_LEVEL_GROUPINGS,
     check_if_valid,
-    create_initial_grouping,
     generate_new_chemistry_levels,
+    generate_schedule,
 )
 
-MAX_YEARS = 500_000
-CHUNK_SIZE = 2_500
+MAX_FUTURE_SEASONS = 100
 LATEST_CSV = None
 
 
 def element(element_id):
-    """Short helper for retrieving an element by its HTML id."""
+    """Return a page element by its HTML id."""
     return web.page[element_id]
 
 
-def set_engine_status(message):
+def set_status(message):
     element("engine-status").innerText = message
 
 
@@ -41,115 +37,26 @@ def hide_error():
     element("error-message").hidden = True
 
 
-def render_trait_cards(levels):
-    cards = []
-    for name, level in zip(CHEM_TYPES, levels):
-        cards.append(
-            "<div class='trait'>"
-            f"<strong>{level}</strong>"
-            f"<span>{name}</span>"
-            "</div>"
+def read_inputs():
+    """Read and validate the current chemistry and shared settings."""
+    current_levels = [
+        int(element("level-competitive").value),
+        int(element("level-spirited").value),
+        int(element("level-disciplined").value),
+        int(element("level-scholarly").value),
+        int(element("level-crafty").value),
+    ]
+
+    if not check_if_valid(current_levels):
+        raise ValueError(
+            "That chemistry breakdown is not allowed. The five levels, when "
+            "sorted from highest to lowest, must match one of the eight valid groupings."
         )
-    return "".join(cards)
 
-
-def render_summary(years, grouping_counts):
-    unique_groupings = len(grouping_counts)
-    most_common_grouping, most_common_count = grouping_counts.most_common(1)[0]
-    most_common_percent = most_common_count / years * 100
-    return (
-        "<article class='summary-card'>"
-        "<span class='summary-label'>Years simulated</span>"
-        f"<strong class='summary-value'>{years:,}</strong>"
-        "<span class='summary-detail'>Completed transitions</span>"
-        "</article>"
-        "<article class='summary-card'>"
-        "<span class='summary-label'>Groupings observed</span>"
-        f"<strong class='summary-value'>{unique_groupings} / 8</strong>"
-        "<span class='summary-detail'>Valid unordered groupings</span>"
-        "</article>"
-        "<article class='summary-card'>"
-        "<span class='summary-label'>Most common grouping</span>"
-        f"<strong class='summary-value'>{'–'.join(map(str, most_common_grouping))}</strong>"
-        f"<span class='summary-detail'>{most_common_count:,} years · {most_common_percent:.2f}%</span>"
-        "</article>"
-    )
-
-
-def render_grouping_chart(grouping_counts, years):
-    rows = []
-    for grouping in sorted(VALID_LEVEL_GROUPINGS, reverse=True):
-        count = grouping_counts.get(grouping, 0)
-        percent = count / years * 100
-        width = percent
-        label = "–".join(map(str, grouping))
-        rows.append(
-            "<div class='bar-row'>"
-            f"<span class='bar-label'>{label}</span>"
-            "<div class='bar-track'>"
-            f"<div class='bar-fill' style='width: {width:.4f}%'></div>"
-            "</div>"
-            f"<span class='bar-value'>{percent:.2f}%</span>"
-            "</div>"
-        )
-    return "".join(rows)
-
-
-def render_category_chart(level_counts, years):
-    rows = []
-    for name in CHEM_TYPES:
-        counts = level_counts[name]
-        segments = []
-        for level, class_name in (
-            (1, "level-one"),
-            (2, "level-two"),
-            (3, "level-three"),
-        ):
-            percent = counts[level] / years * 100
-            segments.append(
-                f"<div class='stacked-segment {class_name}' "
-                f"style='width: {percent:.4f}%' title='Level {level}: {percent:.2f}%'></div>"
-            )
-        rows.append(
-            "<div class='category-row'>"
-            f"<span class='category-name'>{name}</span>"
-            f"<div class='stacked-bar'>{''.join(segments)}</div>"
-            "</div>"
-        )
-    return "".join(rows)
-
-
-def render_recent_rows(recent_rows):
-    rows = []
-    for year, levels in recent_rows:
-        cells = "".join(f"<td>{level}</td>" for level in levels)
-        rows.append(f"<tr><td>{year:,}</td>{cells}</tr>")
-    return "".join(rows)
-
-
-def download_csv(filename, content):
-    """Trigger a browser download using a Blob URL."""
-    blob_options = ffi.to_js({"type": "text/csv;charset=utf-8"})
-    blob = window.Blob.new([content], blob_options)
-    file_url = window.URL.createObjectURL(blob)
-    link = window.document.createElement("a")
-    link.href = file_url
-    link.download = filename
-    link.click()
-    # Revoke the URL after the browser has started the download.
-    window.setTimeout(lambda: window.URL.revokeObjectURL(file_url), 1000)
-
-
-def read_settings():
-    try:
-        years = int(element("years").value)
-    except (TypeError, ValueError):
-        raise ValueError("Enter a whole number of years to simulate.")
-
-    if not 1 <= years <= MAX_YEARS:
-        raise ValueError(f"Years must be between 1 and {MAX_YEARS:,}.")
+    stickiness = int(element("stickiness").value)
 
     seed_text = element("seed").value.strip()
+
     if seed_text:
         try:
             seed = int(seed_text)
@@ -158,133 +65,227 @@ def read_settings():
     else:
         seed = None
 
-    custom_levels = None
-    if element("use-custom").checked:
-        custom_levels = [
-            int(element("level-competitive").value),
-            int(element("level-spirited").value),
-            int(element("level-disciplined").value),
-            int(element("level-scholarly").value),
-            int(element("level-crafty").value),
-        ]
-        if not check_if_valid(custom_levels):
-            raise ValueError(
-                "Your custom starting levels do not form a valid grouping. "
-                "The sorted levels must match one of the eight allowed groupings."
-            )
-
-    return years, seed, custom_levels
+    return current_levels, stickiness, seed
 
 
-@when("change", "#use-custom")
-def toggle_custom_levels(event):
-    element("custom-levels").hidden = not element("use-custom").checked
+def render_level_cards(levels):
+    cards = []
 
-
-@when("click", "#run-button")
-async def run_simulation(event):
-    global LATEST_CSV
-
-    hide_error()
-    try:
-        years, seed, custom_levels = read_settings()
-    except ValueError as error:
-        show_error(str(error))
-        return
-
-    run_button = element("run-button")
-    download_button = element("download-button")
-    progress_area = element("progress-area")
-    progress_bar = element("progress-bar")
-    progress_label = element("progress-label")
-    progress_percent = element("progress-percent")
-
-    run_button.disabled = True
-    download_button.disabled = True
-    progress_area.hidden = False
-    progress_bar.value = 0
-    progress_percent.innerText = "0%"
-    set_engine_status("Simulation running…")
-
-    try:
-        rng = random.Random(seed)
-        current_levels = create_initial_grouping(rng, custom_levels)
-        initial_levels = list(current_levels)
-
-        grouping_counts = Counter()
-        level_counts = {
-            name: Counter({1: 0, 2: 0, 3: 0})
-            for name in CHEM_TYPES
-        }
-        recent_rows = []
-
-        csv_buffer = io.StringIO()
-        csv_writer = csv.writer(csv_buffer)
-        csv_writer.writerow(["Year", *CHEM_TYPES])
-
-        for year in range(1, years + 1):
-            current_levels = generate_new_chemistry_levels(current_levels, rng)
-            grouping_counts[tuple(sorted(current_levels, reverse=True))] += 1
-
-            for name, level in zip(CHEM_TYPES, current_levels):
-                level_counts[name][level] += 1
-
-            csv_writer.writerow([year, *current_levels])
-            recent_rows.append((year, list(current_levels)))
-            if len(recent_rows) > 10:
-                recent_rows.pop(0)
-
-            if year % CHUNK_SIZE == 0 or year == years:
-                percent = year / years * 100
-                progress_bar.value = percent
-                progress_percent.innerText = f"{percent:.0f}%"
-                progress_label.innerText = f"Simulated {year:,} of {years:,} years"
-                # Yield to the browser so the progress bar and page can repaint.
-                await asyncio.sleep(0)
-
-        LATEST_CSV = csv_buffer.getvalue()
-        summary_html = render_summary(years, grouping_counts)
-        profile_html = (
-            "<div class='profile-card'>"
-            "<h4>Starting chemistry</h4>"
-            f"<div class='trait-grid'>{render_trait_cards(initial_levels)}</div>"
-            "</div>"
-            "<div class='profile-card'>"
-            "<h4>Ending chemistry</h4>"
-            f"<div class='trait-grid'>{render_trait_cards(current_levels)}</div>"
+    for name, level in zip(CHEM_TYPES, levels):
+        cards.append(
+            "<div class='chemistry-card'>"
+            f"<span>{name}</span>"
+            f"<strong class='level-{level}'>{level}</strong>"
             "</div>"
         )
 
-        element("summary-cards").innerHTML = summary_html
-        element("profile-comparison").innerHTML = profile_html
-        element("grouping-chart").innerHTML = render_grouping_chart(grouping_counts, years)
-        element("category-chart").innerHTML = render_category_chart(level_counts, years)
-        element("recent-rows").innerHTML = render_recent_rows(recent_rows)
+    return "".join(cards)
 
-        element("empty-state").hidden = True
-        element("results-content").hidden = False
-        download_button.disabled = False
-        set_engine_status("Simulation complete.")
-        progress_label.innerText = "Simulation complete"
-        progress_percent.innerText = "100%"
-        progress_bar.value = 100
+
+def render_schedule_rows(starting_levels, future_levels):
+    rows = []
+
+    all_rows = [("Current season", starting_levels)]
+
+    all_rows.extend(
+        (f"Season {season_number}", levels)
+        for season_number, levels in enumerate(future_levels, start=1)
+    )
+
+    for season_label, levels in all_rows:
+        cells = "".join(
+            f"<td class='level-{level}'>{level}</td>"
+            for level in levels
+        )
+
+        row_class = (
+            "current-season-row"
+            if season_label == "Current season"
+            else ""
+        )
+
+        rows.append(
+            f"<tr class='{row_class}'>"
+            f"<th scope='row'>{season_label}</th>{cells}</tr>"
+        )
+
+    return "".join(rows)
+
+
+def make_csv(starting_levels, future_levels):
+    output = io.StringIO()
+    writer = csv.writer(output)
+
+    writer.writerow(["Season", *CHEM_TYPES])
+    writer.writerow(["Current season", *starting_levels])
+
+    for season_number, levels in enumerate(future_levels, start=1):
+        writer.writerow([f"Season {season_number}", *levels])
+
+    return output.getvalue()
+
+
+def download_csv(filename, content):
+    """Create a CSV download in the user's browser."""
+    blob_options = ffi.to_js({"type": "text/csv;charset=utf-8"})
+
+    blob = window.Blob.new([content], blob_options)
+
+    file_url = window.URL.createObjectURL(blob)
+
+    link = window.document.createElement("a")
+    link.href = file_url
+    link.download = filename
+    link.click()
+
+    window.setTimeout(
+        ffi.create_proxy(lambda: window.URL.revokeObjectURL(file_url)),
+        1000,
+    )
+
+
+def display_results(starting_levels, future_levels, mode_label):
+    global LATEST_CSV
+
+    next_levels = future_levels[0]
+
+    element("next-season-cards").innerHTML = render_level_cards(next_levels)
+
+    element("schedule-rows").innerHTML = render_schedule_rows(
+        starting_levels,
+        future_levels,
+    )
+
+    element("results-title").innerText = mode_label
+    element("schedule-caption").innerText = mode_label
+
+    element("results-description").innerText = (
+        "The current season is shown for reference. Each following row is the "
+        "chemistry breakdown required for that future season."
+    )
+
+    LATEST_CSV = make_csv(starting_levels, future_levels)
+
+    element("empty-state").hidden = True
+    element("results-content").hidden = False
+    element("download-button").disabled = False
+
+    set_status("Requirements generated.")
+
+
+def get_rng(seed):
+    return random.Random(seed)
+
+
+@when("input", "#stickiness")
+def update_stickiness_label(event):
+    value = int(element("stickiness").value)
+
+    element("stickiness-value").innerText = f"{value}%"
+
+    if value == 0:
+        description = "Original transition probabilities"
+
+    elif value == 100:
+        description = "Chemistry levels will not change"
+
+    else:
+        movement = 100 - value
+        description = f"{movement}% of the original change probability"
+
+    element("stickiness-description").innerText = description
+
+
+@when("click", "#next-button")
+def generate_next_season(event):
+    hide_error()
+
+    try:
+        starting_levels, stickiness, seed = read_inputs()
+
+        rng = get_rng(seed)
+
+        next_levels = generate_new_chemistry_levels(
+            starting_levels,
+            stickiness=stickiness,
+            rng=rng,
+        )
+
+        display_results(
+            starting_levels,
+            [next_levels],
+            "Next season requirement",
+        )
+
+    except ValueError as error:
+        show_error(str(error))
 
     except Exception as error:
-        show_error(f"The simulation could not be completed: {error}")
-        set_engine_status("Simulation stopped.")
-    finally:
-        run_button.disabled = False
+        show_error(f"Could not generate the next season: {error}")
+
+
+@when("click", "#schedule-button")
+def generate_full_schedule(event):
+    hide_error()
+
+    try:
+        starting_levels, stickiness, seed = read_inputs()
+
+        try:
+            seasons = int(element("season-count").value)
+        except (TypeError, ValueError):
+            raise ValueError("Enter a whole number of future seasons.")
+
+        if not 1 <= seasons <= MAX_FUTURE_SEASONS:
+            raise ValueError(
+                f"The schedule must contain between 1 and "
+                f"{MAX_FUTURE_SEASONS} future seasons."
+            )
+
+        future_levels = generate_schedule(
+            starting_levels,
+            seasons,
+            stickiness=stickiness,
+            rng=get_rng(seed),
+        )
+
+        display_results(
+            starting_levels,
+            future_levels,
+            f"{seasons}-season chemistry schedule",
+        )
+
+    except ValueError as error:
+        show_error(str(error))
+
+    except Exception as error:
+        show_error(f"Could not generate the schedule: {error}")
 
 
 @when("click", "#download-button")
 def download_results(event):
     if LATEST_CSV is None:
-        show_error("Run a simulation before downloading results.")
+        show_error(
+            "Generate a next-season requirement or full schedule first."
+        )
         return
-    download_csv("chemistry-simulation-results.csv", LATEST_CSV)
+
+    download_csv(
+        "team-chemistry-house-rules.csv",
+        LATEST_CSV,
+    )
 
 
-# Hide custom inputs unless the checkbox is selected.
-element("custom-levels").hidden = True
-set_engine_status("Python engine ready. Configure a run to begin.")
-element("run-button").disabled = False
+# Initial browser state.
+element("stickiness-value").innerText = (
+    f"{element('stickiness').value}%"
+)
+
+element("stickiness-description").innerText = (
+    "Original transition probabilities"
+)
+
+element("next-button").disabled = False
+element("schedule-button").disabled = False
+
+set_status("Python engine ready. Enter your current chemistry to begin.")
