@@ -1,4 +1,3 @@
-
 """PyScript browser interface for the Team Chemistry House-Rule Generator."""
 
 import csv
