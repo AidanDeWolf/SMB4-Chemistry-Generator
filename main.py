@@ -1,4 +1,5 @@
-"""PyScript browser interface for the SMB4 Chemistry Generator."""
+
+"""PyScript browser interface for the Team Chemistry House-Rule Generator."""
 
 import csv
 import io
@@ -8,13 +9,13 @@ from pyscript import ffi, web, when, window
 
 from simulation import (
     CHEM_TYPES,
-    STICKINESS_OPTIONS,
+    MAX_FUTURE_YEARS,
     check_if_valid,
     generate_new_chemistry_levels,
+    generate_random_starting_levels,
     generate_schedule,
 )
 
-MAX_FUTURE_SEASONS = 100
 LATEST_CSV = None
 
 CHEMISTRY_CSS_CLASSES = [
@@ -24,14 +25,6 @@ CHEMISTRY_CSS_CLASSES = [
     "chemistry-type--scholarly",
     "chemistry-type--crafty",
 ]
-
-STICKINESS_DESCRIPTIONS = {
-    1: "2× the original chance of changing levels.",
-    2: "1.5× the original chance of changing levels.",
-    3: "Your original transition probabilities.",
-    4: "Half the original chance of changing levels.",
-    5: "Chemistry levels cannot change.",
-}
 
 
 def element(element_id):
@@ -55,35 +48,25 @@ def hide_error():
 
 
 def read_inputs():
-    """Read and validate the current chemistry and shared settings."""
-    current_levels = [
-        int(element("level-competitive").value),
-        int(element("level-spirited").value),
-        int(element("level-disciplined").value),
-        int(element("level-scholarly").value),
-        int(element("level-crafty").value),
-    ]
+    """Read and validate the current chemistry breakdown."""
+    try:
+        current_levels = [
+            int(element("level-competitive").value),
+            int(element("level-spirited").value),
+            int(element("level-disciplined").value),
+            int(element("level-scholarly").value),
+            int(element("level-crafty").value),
+        ]
+    except (TypeError, ValueError):
+        raise ValueError("Enter a valid level for all five chemistry categories.")
 
     if not check_if_valid(current_levels):
         raise ValueError(
-            "That chemistry breakdown is not allowed. The five levels, "
-            "when sorted from highest to lowest, must match one of "
-            "the eight valid groupings."
+            "That chemistry breakdown is not allowed. "
+            "The five levels must match one of the eight valid groupings."
         )
 
-    stickiness = int(element("stickiness").value)
-
-    seed_text = element("seed").value.strip()
-
-    if seed_text:
-        try:
-            seed = int(seed_text)
-        except ValueError:
-            raise ValueError("The random seed must be a whole number.")
-    else:
-        seed = None
-
-    return current_levels, stickiness, seed
+    return current_levels
 
 
 def render_level_cards(levels):
@@ -112,8 +95,8 @@ def render_schedule_rows(starting_levels, future_levels):
     all_rows = [("Current season", starting_levels)]
 
     all_rows.extend(
-        (f"Season {season_number}", levels)
-        for season_number, levels in enumerate(future_levels, start=1)
+        (f"Season {year_number}", levels)
+        for year_number, levels in enumerate(future_levels, start=1)
     )
 
     for season_label, levels in all_rows:
@@ -148,8 +131,8 @@ def make_csv(starting_levels, future_levels):
     writer.writerow(["Season", *CHEM_TYPES])
     writer.writerow(["Current season", *starting_levels])
 
-    for season_number, levels in enumerate(future_levels, start=1):
-        writer.writerow([f"Season {season_number}", *levels])
+    for year_number, levels in enumerate(future_levels, start=1):
+        writer.writerow([f"Season {year_number}", *levels])
 
     return output.getvalue()
 
@@ -159,7 +142,6 @@ def download_csv(filename, content):
     blob_options = ffi.to_js({"type": "text/csv;charset=utf-8"})
 
     blob = window.Blob.new([content], blob_options)
-
     file_url = window.URL.createObjectURL(blob)
 
     link = window.document.createElement("a")
@@ -174,7 +156,7 @@ def download_csv(filename, content):
 
 
 def display_results(starting_levels, future_levels, mode_label):
-    """Display the generated next-season requirement and schedule."""
+    """Display the next-season requirement and future schedule."""
     global LATEST_CSV
 
     next_levels = future_levels[0]
@@ -190,8 +172,8 @@ def display_results(starting_levels, future_levels, mode_label):
     element("schedule-caption").innerText = mode_label
 
     element("results-description").innerText = (
-        "The current season is shown for reference. Each following row is "
-        "the chemistry breakdown required for that future season."
+        "The current season is shown for reference. "
+        "Each following row shows the required chemistry for that future season."
     )
 
     LATEST_CSV = make_csv(starting_levels, future_levels)
@@ -203,22 +185,20 @@ def display_results(starting_levels, future_levels, mode_label):
     set_status("Requirements generated.")
 
 
-def get_rng(seed):
-    """Return a seeded or unseeded random number generator."""
-    return random.Random(seed)
+@when("click", "#random-start-button")
+def randomize_starting_chemistry(event):
+    """Choose a random valid grouping and assign it to the categories."""
+    hide_error()
 
+    levels = generate_random_starting_levels()
 
-@when("input", "#stickiness")
-def update_stickiness_label(event):
-    """Update the selected stickiness option and explanation."""
-    value = int(element("stickiness").value)
+    element("level-competitive").value = str(levels[0])
+    element("level-spirited").value = str(levels[1])
+    element("level-disciplined").value = str(levels[2])
+    element("level-scholarly").value = str(levels[3])
+    element("level-crafty").value = str(levels[4])
 
-    label, _multiplier = STICKINESS_OPTIONS[value]
-
-    element("stickiness-value").innerText = label
-    element("stickiness-description").innerText = (
-        STICKINESS_DESCRIPTIONS[value]
-    )
+    set_status("Random valid starting chemistry selected.")
 
 
 @when("click", "#next-button")
@@ -227,13 +207,9 @@ def generate_next_season(event):
     hide_error()
 
     try:
-        starting_levels, stickiness, seed = read_inputs()
+        starting_levels = read_inputs()
 
-        next_levels = generate_new_chemistry_levels(
-            starting_levels,
-            stickiness=stickiness,
-            rng=get_rng(seed),
-        )
+        next_levels = generate_new_chemistry_levels(starting_levels)
 
         display_results(
             starting_levels,
@@ -254,30 +230,27 @@ def generate_full_schedule(event):
     hide_error()
 
     try:
-        starting_levels, stickiness, seed = read_inputs()
+        starting_levels = read_inputs()
 
         try:
-            seasons = int(element("season-count").value)
+            years = int(element("future-years").value)
         except (TypeError, ValueError):
-            raise ValueError("Enter a whole number of future seasons.")
+            raise ValueError("Enter a whole number of future years.")
 
-        if not 1 <= seasons <= MAX_FUTURE_SEASONS:
+        if not 1 <= years <= MAX_FUTURE_YEARS:
             raise ValueError(
-                f"The schedule must contain between 1 and "
-                f"{MAX_FUTURE_SEASONS} future seasons."
+                f"Enter a number between 1 and {MAX_FUTURE_YEARS}."
             )
 
         future_levels = generate_schedule(
             starting_levels,
-            seasons,
-            stickiness=stickiness,
-            rng=get_rng(seed),
+            years,
         )
 
         display_results(
             starting_levels,
             future_levels,
-            f"{seasons}-season chemistry schedule",
+            f"{years}-year chemistry schedule",
         )
 
     except ValueError as error:
@@ -289,11 +262,9 @@ def generate_full_schedule(event):
 
 @when("click", "#download-button")
 def download_results(event):
-    """Download the most recently generated schedule as a CSV."""
+    """Download the most recently generated schedule."""
     if LATEST_CSV is None:
-        show_error(
-            "Generate a next-season requirement or full schedule first."
-        )
+        show_error("Generate a schedule before downloading.")
         return
 
     download_csv(
@@ -302,10 +273,9 @@ def download_results(event):
     )
 
 
-# Initialize the slider display and browser controls.
-update_stickiness_label(None)
-
+# Initialize browser controls.
 element("next-button").disabled = False
 element("schedule-button").disabled = False
+element("random-start-button").disabled = False
 
 set_status("Python engine ready. Enter your current chemistry to begin.")

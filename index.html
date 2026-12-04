@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -41,6 +40,7 @@
                 FRANCHISE HOUSE-RULE GENERATOR
             </span>
         </header>
+
 
         <main>
 
@@ -96,12 +96,13 @@
                     <div class="panel-heading">
                         <div>
                             <p class="eyebrow">01 · YOUR TEAM</p>
-                            <h2>Current chemistry</h2>
+                            <h2>Starting chemistry</h2>
                         </div>
                     </div>
 
                     <p class="panel-copy">
-                        Enter the five chemistry levels your team has this season.
+                        Enter your team's current chemistry levels or generate
+                        a random valid starting combination.
                     </p>
 
 
@@ -110,9 +111,9 @@
                         <div class="level-select-row chemistry-type--competitive">
                             <label for="level-competitive">Competitive</label>
                             <select id="level-competitive">
-                                <option>1</option>
+                                <option selected>1</option>
                                 <option>2</option>
-                                <option selected>3</option>
+                                <option>3</option>
                             </select>
                         </div>
 
@@ -120,8 +121,8 @@
                             <label for="level-spirited">Spirited</label>
                             <select id="level-spirited">
                                 <option>1</option>
-                                <option selected>2</option>
-                                <option>3</option>
+                                <option>2</option>
+                                <option selected>3</option>
                             </select>
                         </div>
 
@@ -129,8 +130,8 @@
                             <label for="level-disciplined">Disciplined</label>
                             <select id="level-disciplined">
                                 <option>1</option>
-                                <option selected>2</option>
-                                <option>3</option>
+                                <option>2</option>
+                                <option selected>3</option>
                             </select>
                         </div>
 
@@ -146,9 +147,9 @@
                         <div class="level-select-row chemistry-type--crafty">
                             <label for="level-crafty">Crafty</label>
                             <select id="level-crafty">
-                                <option selected>1</option>
+                                <option>1</option>
                                 <option>2</option>
-                                <option>3</option>
+                                <option selected>3</option>
                             </select>
                         </div>
 
@@ -156,97 +157,27 @@
 
 
                     <p class="field-help">
-                        The selected levels must match one of the eight
-                        allowed chemistry groupings, regardless of category order.
+                        Your starting chemistry must match one of the eight
+                        allowed groupings, regardless of category order.
                     </p>
 
 
-                    <div class="section-rule"></div>
-
-
-                    <div class="panel-heading compact-heading">
-                        <div>
-                            <p class="eyebrow">02 · TRANSITION RULE</p>
-                            <h2>Chemistry stickiness</h2>
-                        </div>
-
-                        <output id="stickiness-value" for="stickiness">
-                            Original
-                        </output>
-                    </div>
-
-
-                    <input
-                        id="stickiness"
-                        class="range-input"
-                        type="range"
-                        min="1"
-                        max="5"
-                        step="1"
-                        value="3"
-                        list="stickiness-ticks"
-                        aria-label="Chemistry stickiness: five options"
+                    <button
+                        id="random-start-button"
+                        class="secondary-action random-button"
+                        type="button"
+                        disabled
                     >
-
-                    <datalist id="stickiness-ticks">
-                        <option value="1"></option>
-                        <option value="2"></option>
-                        <option value="3"></option>
-                        <option value="4"></option>
-                        <option value="5"></option>
-                    </datalist>
-
-
-                    <div class="stickiness-scale-labels" aria-hidden="true">
-                        <span>Tons of<br>changes</span>
-                        <span>More<br>changes</span>
-                        <span class="original-option">Original</span>
-                        <span>Fewer<br>changes</span>
-                        <span>No<br>changes</span>
-                    </div>
-
-
-                    <p
-                        id="stickiness-description"
-                        class="field-help stickiness-description"
-                    >
-                        Your original transition probabilities.
-                    </p>
-
-
-                    <p class="field-help">
-                        Choose how frequently chemistry levels can change.
-                        The middle option uses your original probabilities.
-                    </p>
-
-
-                    <div class="section-rule"></div>
-
-
-                    <label class="field-label" for="seed">
-                        Random seed
-                        <span class="optional">OPTIONAL</span>
-                    </label>
-
-                    <input
-                        id="seed"
-                        class="text-input"
-                        type="number"
-                        step="1"
-                        placeholder="Leave blank for a random result"
-                    >
-
-                    <p class="field-help">
-                        Use the same starting chemistry, stickiness, and seed
-                        to reproduce a result.
-                    </p>
+                        <span aria-hidden="true">⟳</span>
+                        Generate random starting chemistry
+                    </button>
 
 
                     <div class="section-rule"></div>
 
 
                     <p class="eyebrow action-eyebrow">
-                        03 · GENERATE REQUIREMENTS
+                        02 · GENERATE REQUIREMENTS
                     </p>
 
 
@@ -261,19 +192,26 @@
                     </button>
 
 
-                    <label class="field-label season-label" for="season-count">
-                        Future seasons in schedule
+                    <div class="section-rule"></div>
+
+
+                    <label class="field-label" for="future-years">
+                        Number of future years
                     </label>
 
                     <input
-                        id="season-count"
+                        id="future-years"
                         class="text-input"
                         type="number"
                         min="1"
-                        max="100"
+                        max="1000"
                         step="1"
                         value="10"
                     >
+
+                    <p class="field-help">
+                        Generate a complete schedule of up to 1,000 future years.
+                    </p>
 
 
                     <button
@@ -322,9 +260,9 @@
                         <h3>What does next season have to be?</h3>
 
                         <p>
-                            Enter your current chemistry, adjust stickiness,
-                            and generate the next-season requirement or a
-                            full schedule.
+                            Enter your current chemistry or generate a random
+                            starting combination. Then generate next season
+                            or an entire future schedule.
                         </p>
 
                     </div>
