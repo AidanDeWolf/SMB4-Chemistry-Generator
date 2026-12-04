@@ -1,20 +1,34 @@
+
 :root {
     color-scheme: dark;
 
-    --page: #0d1117;
-    --panel: #151c25;
-    --panel-soft: #192330;
-    --line: #2b3745;
+    /* Website colors */
+    --page: #1d243e;
+    --panel: #252d4a;
+    --panel-soft: #2c3554;
+    --line: #3a4565;
 
     --text: #f0f4f8;
-    --muted: #9ba9b8;
-    --faint: #6e7d8d;
+    --muted: #b0bad0;
+    --faint: #8995b0;
 
     --accent: #7dd3b0;
     --accent-strong: #a4e7ca;
 
     --danger: #ff9b9b;
+
+    /* Chemistry category colors */
+    --competitive: #fe6700;
+    --spirited: #ffd800;
+    --disciplined: #a00fa0;
+    --scholarly: #01b9b7;
+    --crafty: #74b000;
 }
+
+
+/* =========================================
+   GENERAL
+========================================= */
 
 * {
     box-sizing: border-box;
@@ -24,13 +38,7 @@ body {
     margin: 0;
     min-width: 320px;
 
-    background:
-        radial-gradient(
-            circle at 18% 0%,
-            #192633 0,
-            var(--page) 43rem
-        );
-
+    background: var(--page);
     color: var(--text);
 
     font-family:
@@ -56,6 +64,11 @@ select {
     margin: 0 auto;
 }
 
+
+/* =========================================
+   HEADER
+========================================= */
+
 .site-header {
     min-height: 78px;
 
@@ -65,7 +78,7 @@ select {
 
     gap: 18px;
 
-    border-bottom: 1px solid rgba(155, 169, 184, .17);
+    border-bottom: 1px solid rgba(255, 255, 255, .12);
 }
 
 .brand {
@@ -117,6 +130,11 @@ select {
     text-align: right;
 }
 
+
+/* =========================================
+   INTRODUCTION
+========================================= */
+
 .intro {
     max-width: 780px;
     padding: 55px 0 34px;
@@ -145,6 +163,11 @@ h1 {
     font-size: 1rem;
 }
 
+
+/* =========================================
+   MAIN LAYOUT
+========================================= */
+
 .workspace {
     display: grid;
 
@@ -163,7 +186,7 @@ h1 {
     border: 1px solid var(--line);
     border-radius: 18px;
 
-    background: rgba(21, 28, 37, .95);
+    background: var(--panel);
 
     box-shadow: 0 18px 55px rgba(0, 0, 0, .16);
 }
@@ -205,6 +228,11 @@ h2 {
     font-size: .79rem;
 }
 
+
+/* =========================================
+   CHEMISTRY INPUTS
+========================================= */
+
 .chemistry-inputs {
     display: grid;
     gap: 8px;
@@ -214,7 +242,7 @@ h2 {
     border: 1px solid var(--line);
     border-radius: 11px;
 
-    background: rgba(10, 15, 21, .42);
+    background: rgba(0, 0, 0, .12);
 }
 
 .level-select-row {
@@ -231,6 +259,7 @@ h2 {
 .level-select-row label {
     color: var(--chemistry-color);
     font-size: .8rem;
+    font-weight: 700;
 }
 
 .level-select-row label::before {
@@ -249,12 +278,12 @@ h2 {
 
 select,
 .text-input {
-    border: 1px solid #394858;
+    border: 1px solid #465271;
     border-radius: 8px;
 
     outline: none;
 
-    background: #101720;
+    background: #1d243e;
     color: var(--text);
 }
 
@@ -282,6 +311,11 @@ select:focus,
     line-height: 1.5;
 }
 
+
+/* =========================================
+   SECTION DIVIDERS AND LABELS
+========================================= */
+
 .section-rule {
     height: 1px;
 
@@ -303,6 +337,11 @@ select:focus,
     font-weight: 700;
 }
 
+.optional {
+    color: var(--faint);
+    font-size: .56rem;
+}
+
 .text-input {
     width: 100%;
     min-height: 42px;
@@ -313,6 +352,11 @@ select:focus,
 .action-eyebrow {
     margin: 0 0 9px;
 }
+
+
+/* =========================================
+   BUTTONS
+========================================= */
 
 .primary-button,
 .secondary-action,
@@ -368,7 +412,7 @@ select:focus,
     margin-top: 9px;
     padding: 9px 13px;
 
-    border: 1px solid #44695f;
+    border: 1px solid #638b7d;
 
     background: transparent;
     color: var(--accent);
@@ -377,6 +421,33 @@ select:focus,
 .secondary-action:hover:not(:disabled) {
     background: rgba(125, 211, 176, .1);
 }
+
+.download-button {
+    min-height: 36px;
+
+    padding: 7px 11px;
+
+    border: 1px solid #638b7d;
+
+    background: transparent;
+    color: var(--accent);
+
+    font-size: .7rem;
+}
+
+.download-button:hover:not(:disabled) {
+    background: rgba(125, 211, 176, .1);
+}
+
+.download-button:disabled {
+    cursor: not-allowed;
+    opacity: .45;
+}
+
+
+/* =========================================
+   STATUS AND ERRORS
+========================================= */
 
 .engine-status {
     min-height: 19px;
@@ -401,6 +472,11 @@ select:focus,
     font-size: .76rem;
 }
 
+
+/* =========================================
+   RESULTS PANEL
+========================================= */
+
 .output-mark {
     color: var(--faint);
 
@@ -421,7 +497,7 @@ select:focus,
     min-height: 465px;
     padding: 34px;
 
-    border: 1px dashed #354454;
+    border: 1px dashed #465271;
     border-radius: 13px;
 
     text-align: center;
@@ -436,7 +512,7 @@ select:focus,
 
     margin-bottom: 17px;
 
-    border: 1px solid #3c5b55;
+    border: 1px solid #638b7d;
     border-radius: 15px;
 
     color: var(--accent);
@@ -457,13 +533,18 @@ select:focus,
     font-size: .82rem;
 }
 
+
+/* =========================================
+   NEXT SEASON CHEMISTRY
+========================================= */
+
 .next-season-section {
     padding: 17px;
 
     border: 1px solid rgba(125, 211, 176, .25);
     border-radius: 12px;
 
-    background: rgba(32, 75, 62, .13);
+    background: rgba(125, 211, 176, .05);
 }
 
 .result-section-heading {
@@ -504,7 +585,7 @@ select:focus,
     border-top: 3px solid var(--chemistry-color);
     border-radius: 9px;
 
-    background: #202b37;
+    background: #303a5a;
     text-align: center;
 }
 
@@ -542,6 +623,11 @@ select:focus,
     line-height: 1;
 }
 
+
+/* =========================================
+   SEASON SCHEDULE
+========================================= */
+
 .result-section {
     margin-top: 26px;
     padding-top: 23px;
@@ -551,28 +637,6 @@ select:focus,
 
 .schedule-heading {
     align-items: flex-end;
-}
-
-.download-button {
-    min-height: 36px;
-
-    padding: 7px 11px;
-
-    border: 1px solid #44695f;
-
-    background: transparent;
-    color: var(--accent);
-
-    font-size: .7rem;
-}
-
-.download-button:hover:not(:disabled) {
-    background: rgba(125, 211, 176, .1);
-}
-
-.download-button:disabled {
-    cursor: not-allowed;
-    opacity: .45;
 }
 
 .result-description {
@@ -599,14 +663,14 @@ th,
 td {
     padding: 11px 12px;
 
-    border-bottom: 1px solid rgba(43, 55, 69, .75);
+    border-bottom: 1px solid rgba(58, 69, 101, .75);
 
     text-align: center;
     font-variant-numeric: tabular-nums;
 }
 
 thead th {
-    background: #1c2632;
+    background: #303a5a;
     color: var(--muted);
 
     font-size: .65rem;
@@ -652,6 +716,11 @@ tbody tr:last-child td {
     font-weight: 800;
 }
 
+
+/* =========================================
+   FOOTER
+========================================= */
+
 .site-footer {
     display: flex;
     justify-content: space-between;
@@ -664,42 +733,40 @@ tbody tr:last-child td {
     font-size: .68rem;
 }
 
-[hidden] {
-    display: none !important;
-}
-
 
 /* =========================================
    CHEMISTRY CATEGORY COLORS
 ========================================= */
 
 .chemistry-type--competitive {
-    --chemistry-color: #F59E0B;
-    --chemistry-tint: rgba(245, 158, 11, 0.13);
+    --chemistry-color: #fe6700;
+    --chemistry-tint: rgba(254, 103, 0, .16);
 }
 
 .chemistry-type--spirited {
-    --chemistry-color: #FACC15;
-    --chemistry-tint: rgba(250, 204, 21, 0.13);
+    --chemistry-color: #ffd800;
+    --chemistry-tint: rgba(255, 216, 0, .15);
 }
 
 .chemistry-type--disciplined {
-    --chemistry-color: #A78BFA;
-    --chemistry-tint: rgba(167, 139, 250, 0.13);
+    --chemistry-color: #a00fa0;
+    --chemistry-tint: rgba(160, 15, 160, .18);
 }
 
 .chemistry-type--scholarly {
-    --chemistry-color: #60A5FA;
-    --chemistry-tint: rgba(96, 165, 250, 0.13);
+    --chemistry-color: #01b9b7;
+    --chemistry-tint: rgba(1, 185, 183, .15);
 }
 
 .chemistry-type--crafty {
-    --chemistry-color: #4ADE80;
-    --chemistry-tint: rgba(74, 222, 128, 0.13);
+    --chemistry-color: #74b000;
+    --chemistry-tint: rgba(116, 176, 0, .16);
 }
 
 
-/* CHEMISTRY COLOR KEY */
+/* =========================================
+   CHEMISTRY COLOR KEY
+========================================= */
 
 .chemistry-legend {
     display: flex;
@@ -733,7 +800,14 @@ tbody tr:last-child td {
 }
 
 
-/* RESPONSIVE LAYOUT */
+/* =========================================
+   RESPONSIVE LAYOUT
+========================================= */
+
+[hidden] {
+    display: none !important;
+}
+
 
 @media (max-width: 900px) {
 
